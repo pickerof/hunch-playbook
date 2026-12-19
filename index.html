@@ -1,0 +1,1552 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hunch · From First Prompt to Shipped Multi-Agent Product in 21 Hours</title>
+  <meta name="description" content="End-to-end build log, initial launch sequence, chronological prompt archive, solo hackathon playbook, and narrated code & debugger walkthrough of Hunch (AgentVerse Winterhack)." />
+  <meta property="og:title" content="Hunch · From First Prompt to Shipped Product in 21 Hours" />
+  <meta property="og:description" content="How Hunch went from a 10:43 PM recon prompt to 3 live Fetch.ai cloud uAgents, 6 outside-creator integrations, a real Crewbase sale, and a narrated code walkthrough." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://pickerof.github.io/hunch-playbook/" />
+  <meta property="og:image" content="https://pickerof.github.io/hunch-playbook/assets/walkthrough-poster.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fafaf7;
+      --surface: #ffffff;
+      --surface-muted: #f3f2ec;
+      --ink: #111318;
+      --ink-soft: #4b5262;
+      --ink-faint: #737b8c;
+      --border: #e5e3da;
+      --border-strong: #d2cfc2;
+      --accent: #0f766e;
+      --accent-soft: #e6f5f3;
+      --accent-ink: #0b5a54;
+      --indigo: #4338ca;
+      --indigo-soft: #eef0ff;
+      --amber: #b45309;
+      --amber-soft: #fef5e7;
+      --rose: #be123c;
+      --rose-soft: #fff0f3;
+      --dark: #0d1117;
+      --dark-card: #151b23;
+      --dark-border: #26303d;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 1px 2px rgba(17, 19, 24, 0.04), 0 8px 24px rgba(17, 19, 24, 0.04);
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      background: rgba(250, 250, 247, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .nav-links a { color: var(--ink-soft); }
+    .nav-links a:hover { color: var(--ink); text-decoration: none; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--sans);
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-muted); text-decoration: none; }
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .btn-primary:hover { background: #262b36; color: #fff; }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-accent:hover { background: var(--accent-ink); color: #fff; }
+
+    /* Container */
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 40px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      margin: 0 0 18px;
+      max-width: 880px;
+    }
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 19px);
+      color: var(--ink-soft);
+      max-width: 760px;
+      margin: 0 0 28px;
+    }
+    .hero-ctas {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .kpi-label {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      margin-top: 4px;
+    }
+
+    /* Sections */
+    section {
+      padding: 56px 0;
+      border-top: 1px solid var(--border);
+    }
+    .section-tag {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: clamp(24px, 3.2vw, 34px);
+      letter-spacing: -0.03em;
+      line-height: 1.16;
+      margin: 0 0 10px;
+    }
+    .section-lead {
+      color: var(--ink-soft);
+      max-width: 740px;
+      margin: 0 0 32px;
+      font-size: 16px;
+    }
+
+    /* Launch steps */
+    .launch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .launch-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-faint);
+    }
+    .step-badge {
+      background: var(--surface-muted);
+      color: var(--ink);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .launch-card h3 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: -0.015em;
+    }
+    .launch-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-soft);
+    }
+
+    /* Pipeline strip */
+    .pipeline-box {
+      margin-top: 24px;
+      background: var(--dark);
+      color: #e6edf3;
+      border-radius: var(--radius);
+      padding: 24px;
+      border: 1px solid var(--dark-border);
+    }
+    .pipeline-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #7ee787;
+      margin-bottom: 14px;
+    }
+    .pipeline-flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    .pipe-node {
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+    .pipe-node strong {
+      display: block;
+      font-size: 13.5px;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .pipe-node span {
+      font-size: 12.5px;
+      color: #9ba7b4;
+      display: block;
+    }
+    .pipe-node code {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #79c0ff;
+    }
+
+    /* Timeline Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .pill:hover { border-color: var(--ink); color: var(--ink); }
+    .pill.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .search-input {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-family: var(--sans);
+      font-size: 13px;
+      min-width: 240px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    /* Timeline Chapters */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: relative;
+    }
+    .chapter {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .chapter.hidden { display: none; }
+    .chapter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .chapter-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .tag {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .tag-time { background: var(--surface-muted); color: var(--ink); }
+    .tag-sol { background: #e8f4ff; color: #0b5394; }
+    .tag-astra { background: var(--indigo-soft); color: var(--indigo); }
+    .tag-neon { background: var(--accent-soft); color: var(--accent-ink); }
+    .tag-pivot { background: var(--amber-soft); color: var(--amber); }
+
+    .chapter h3 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+    .chapter-summary {
+      margin: 6px 0 0;
+      color: var(--ink-soft);
+      font-size: 14.5px;
+    }
+
+    /* Prompt Cards inside chapter */
+    .prompt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .prompt-item {
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--indigo);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      background: #fcfcfa;
+    }
+    .prompt-item.pivot-item { border-left-color: var(--amber); }
+    .prompt-item.ship-item { border-left-color: var(--accent); }
+    .prompt-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-faint);
+    }
+    .prompt-quote {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink);
+      margin: 0 0 8px;
+      line-height: 1.5;
+    }
+    .prompt-effect {
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      margin: 0;
+    }
+    .prompt-effect strong { color: var(--ink); }
+
+    .takeaway {
+      background: var(--accent-soft);
+      border: 1px solid #bde5df;
+      color: var(--accent-ink);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 13.5px;
+      margin-top: 14px;
+    }
+    .takeaway strong { color: #07443f; }
+
+    /* Side Quest Callout */
+    .sidequest-box {
+      margin-top: 24px;
+      background: var(--amber-soft);
+      border: 1px solid #f5d49c;
+      border-radius: var(--radius);
+      padding: 22px 24px;
+    }
+    .sidequest-box h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      color: #7c3704;
+    }
+    .sidequest-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .sq-card {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #efd5a8;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .sq-card strong { display: block; color: var(--ink); }
+    .sq-card span { color: var(--ink-soft); }
+
+    /* Playbook Templates */
+    .template-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .template-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .template-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .template-head h3 { margin: 0; font-size: 15.5px; }
+    .copy-btn {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-muted);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .template-code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      background: #f6f6f2;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      color: var(--ink);
+      white-space: pre-wrap;
+      margin: 0;
+      flex: 1;
+    }
+    .template-when {
+      font-size: 12.5px;
+      color: var(--ink-faint);
+      margin: 0;
+    }
+
+    /* Multi-model roles + 5 Rules */
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 28px;
+    }
+    .role-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .role-card h4 { margin: 8px 0 6px; font-size: 16px; }
+    .role-card p { margin: 0; font-size: 13.5px; color: var(--ink-soft); }
+
+    .rules-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+      margin-top: 28px;
+    }
+    .rule-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .rule-card strong { display: block; margin-bottom: 5px; font-size: 15px; }
+    .rule-card p { margin: 0; font-size: 13.5px; color: var(--ink-soft); }
+
+    /* Tables & Links */
+    .link-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .link-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: block;
+      color: var(--ink);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .link-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      text-decoration: none;
+    }
+    .link-card small {
+      display: block;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .link-card strong { display: block; font-size: 15px; margin-bottom: 4px; }
+    .link-card span { font-size: 13px; color: var(--ink-soft); }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+    }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--surface-muted);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* Video Finale */
+    .theater {
+      background: var(--dark);
+      color: #e6edf3;
+      border-radius: 18px;
+      padding: 28px;
+      border: 1px solid var(--dark-border);
+      box-shadow: 0 20px 50px rgba(13, 17, 23, 0.22);
+    }
+    .theater-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .theater-head h3 {
+      margin: 6px 0 4px;
+      font-size: 24px;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+    .theater-head p {
+      margin: 0;
+      color: #9ba7b4;
+      font-size: 14px;
+    }
+    .video-shell {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--dark-border);
+    }
+    .video-shell video {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+    .chapter-jump-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .jump-btn {
+      text-align: left;
+      background: var(--dark-card);
+      border: 1px solid var(--dark-border);
+      color: #e6edf3;
+      border-radius: 10px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: all 0.14s ease;
+    }
+    .jump-btn:hover { border-color: #58a6ff; background: #1c2430; }
+    .jump-btn.active {
+      border-color: #3fb950;
+      background: rgba(63, 185, 80, 0.14);
+    }
+    .jump-time {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #7ee787;
+      display: block;
+      margin-bottom: 3px;
+    }
+    .jump-label {
+      font-size: 13px;
+      font-weight: 600;
+      display: block;
+    }
+    .theater-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--dark-border);
+      font-size: 13px;
+      color: #9ba7b4;
+    }
+    .btn-dark {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #21262d;
+      color: #f0f6fc;
+      border: 1px solid #30363d;
+    }
+    .btn-dark:hover { background: #30363d; color: #fff; text-decoration: none; }
+
+    footer {
+      padding: 36px 0 56px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--ink-faint);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 40px 0 28px; }
+      .chapter { padding: 18px; }
+      .theater { padding: 18px; }
+      .search-input { width: 100%; min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Hunch · Build Log &amp; Playbook</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#launch">Initial Launch</a>
+        <a href="#timeline">Prompt Timeline</a>
+        <a href="#playbook">Solo Playbook</a>
+        <a href="#artifacts">Live Agents</a>
+        <a href="#walkthrough">Code Walkthrough Video</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn" id="shareBtn" type="button">Copy Share Link</button>
+        <a class="btn btn-primary" href="https://github.com/pickerof/hunch" target="_blank" rel="noopener">GitHub Repo ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- HERO -->
+    <div class="hero">
+      <div class="eyebrow">AgentVerse Winterhack · Dec 17–18, 2026 · San Francisco</div>
+      <h1>From First Prompt to a Shipped Multi-Agent Product in 21 Hours</h1>
+      <p class="hero-sub">
+        The complete end-to-end story of <strong>Hunch</strong> — how the initial launch came together, the exact chronological prompts that turned rough ideas into 3 cloud-hosted Fetch.ai uAgents + a Next.js research studio, how to repeat the entire workflow solo tomorrow, and the narrated code &amp; debugger walkthrough.
+      </p>
+      <div class="hero-ctas">
+        <a class="btn btn-accent" href="#walkthrough">Watch Code &amp; Debugger Walkthrough (2:53) ↓</a>
+        <a class="btn btn-primary" href="#playbook">Tomorrow’s Solo Playbook ↓</a>
+        <a class="btn" href="https://youtu.be/hFqXeZ9yuEg" target="_blank" rel="noopener">3-Min Hackathon Pitch (YouTube) ↗</a>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-val">21 hrs</div>
+          <div class="kpi-label">Dec 17 10:43 PM → Dec 18 7:58 PM PT</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val">3 Cloud Agents</div>
+          <div class="kpi-label">@hunch-research, @hunch-backtest, @hunch-paper</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val">6 Builders</div>
+          <div class="kpi-label">Outside Crewbase agents acquired + 1 live sale</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val">5 Live APIs</div>
+          <div class="kpi-label">1024EX, Yahoo Finance, Fed, Google News, ASI:One</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val">49 Tests</div>
+          <div class="kpi-label">Passing across Python simulation &amp; studio UI</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PART 1: INITIAL LAUNCH -->
+    <section id="launch">
+      <div class="section-tag">Part 01 · The 0 → 1 Sequence</div>
+      <h2>How the Initial Launch Happened</h2>
+      <p class="section-lead">
+        Before writing a single line of trading code, the project started with 10 minutes of ruthless prize recon the night before, a YC market cross-check at 9:33 AM, a deliberate v1 teardown at noon, and a full cloud migration to Agentverse by 1:44 PM.
+      </p>
+
+      <div class="launch-grid">
+        <div class="launch-card">
+          <div class="step-num"><span class="step-badge">STEP 1</span><span>Dec 17 · 10:43 PM</span></div>
+          <h3>Night-Before Prize Recon</h3>
+          <p>Decoded all 6 Winterhack tracks, sponsor prizes, and the hidden Fetch.ai rubric (<strong>30% real-world impact</strong>, 25% technical execution, 20% Fetch.ai tech, 15% UX, 10% innovation). Confirmed you don’t need a finance degree if you build an honest trade tester.</p>
+        </div>
+        <div class="launch-card">
+          <div class="step-num"><span class="step-badge">STEP 2</span><span>Dec 18 · 9:33–11:09 AM</span></div>
+          <h3>YC Market Wedge</h3>
+          <p>Mapped 25 YC companies against past Fetch.ai winners. Spotted <strong>AnyAlpha (F26)</strong> (1,000+ traders turning plain English into bots) and carved a sharper wedge: <em>“Give your gut a math test — prove whether a hunch actually survives fees.”</em></p>
+        </div>
+        <div class="launch-card">
+          <div class="step-num"><span class="step-badge">STEP 3</span><span>11:12 AM–12:11 PM</span></div>
+          <h3>Keys, v1 Prototype &amp; Reset</h3>
+          <p>Wired <code>AGENTVERSE_API_KEY</code> and <code>ASI_ONE_API_KEY</code>, upgraded to Pro/Premium, booted local Studio (<code>127.0.0.1:3210</code>), then tore down the rigid v1 parser when <em>“BTC if Fed cuts rates”</em> failed — rebuilding around real multi-source data.</p>
+        </div>
+        <div class="launch-card">
+          <div class="step-num"><span class="step-badge">STEP 4</span><span>1:07–1:44 PM</span></div>
+          <h3>24/7 Agentverse Cloud Launch</h3>
+          <p>Migrated from local Mac mailbox forwarding to <strong>3 standalone hosted uAgents</strong> (Agent Chat Protocol 0.3.0) with public handles <code>@hunch-research</code>, <code>@hunch-backtest</code>, and <code>@hunch-paper</code> — staying online even with the laptop closed.</p>
+        </div>
+        <div class="launch-card">
+          <div class="step-num"><span class="step-badge">STEP 5</span><span>2:18–2:29 PM</span></div>
+          <h3>Public Repo, Listings &amp; First Sale</h3>
+          <p>Published clean 47-file repo <code>pickerof/hunch</code> (zero secrets), listed all 3 agents on Crewbase (4 / 6 / 5 credits), acquired 6 outside builders’ agents, and closed the first real sale (<strong>Hunch Backtest</strong> to <code>@rb_robbie99</code> for 6 credits / 7 points).</p>
+        </div>
+      </div>
+
+      <div class="pipeline-box">
+        <div class="pipeline-title">What Actually Shipped · End-to-End Architecture</div>
+        <div class="pipeline-flow">
+          <div class="pipe-node">
+            <strong>1. Messy Input</strong>
+            <span>Plain English hunch, pasted screenshot (Tesseract OCR), or hand-drawn chart shape.</span>
+          </div>
+          <div class="pipe-node">
+            <strong>2. @hunch-research</strong>
+            <span>ASI:One translates intuition into a strict machine-readable <code>RULE {...}</code> JSON line. Never invents prices.</span>
+          </div>
+          <div class="pipe-node">
+            <strong>3. 5 Live Data Feeds</strong>
+            <span>1024EX hourly candles, Yahoo Finance (10 yrs), Federal Reserve FOMC dates, Google News, plus Crewbase specialist agents.</span>
+          </div>
+          <div class="pipe-node">
+            <strong>4. @hunch-backtest</strong>
+            <span>Deterministic Python replay (<code>hunch/engine.py</code> &amp; <code>lab.py</code>): next-bar entry, 0.1% fees/side, 80/20 split, drawdown.</span>
+          </div>
+          <div class="pipe-node">
+            <strong>5. Charts &amp; @hunch-paper</strong>
+            <span>TradingView Lightweight Charts + replay scrubber in Studio, plus 24/7 cloud paper desk requiring explicit <code>deploy</code>.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PART 2: PROMPT TIMELINE -->
+    <section id="timeline">
+      <div class="section-tag">Part 02 · Chronological Prompt Archive</div>
+      <h2>The Prompts From Beginning to End</h2>
+      <p class="section-lead">
+        Across <strong>16 top-level threads</strong> and <strong>209 messages</strong> (plus 11 delegated sub-agents), these are the exact turning-point prompts that created Hunch — lightly cleaned of local paths and raw language for sharing, while preserving the real human decisions that steered the build.
+      </p>
+
+      <div class="controls">
+        <div class="pills" id="phasePills">
+          <button class="pill active" data-phase="all" type="button">All 8 Chapters</button>
+          <button class="pill" data-phase="recon" type="button">1. Recon &amp; Idea</button>
+          <button class="pill" data-phase="v1" type="button">2. Setup &amp; v1 Break</button>
+          <button class="pill" data-phase="detours" type="button">3. Side Quests</button>
+          <button class="pill" data-phase="cloud" type="button">4. Cloud Launch</button>
+          <button class="pill" data-phase="reset" type="button">5. Focus Reset</button>
+          <button class="pill" data-phase="math" type="button">6. UI &amp; Honest Math</button>
+          <button class="pill" data-phase="submit" type="button">7. Demo &amp; 6 PM Submit</button>
+          <button class="pill" data-phase="walkthrough" type="button">8. Code Walkthrough</button>
+        </div>
+        <input class="search-input" id="promptSearch" type="search" placeholder="Filter prompts (e.g. Fed, Walmart, Zen, Kokoro)..." />
+      </div>
+
+      <div class="timeline" id="timelineList">
+        <!-- CHAPTER 1 -->
+        <article class="chapter" data-phase="recon">
+          <div class="chapter-head">
+            <div>
+              <div class="chapter-meta">
+                <span class="tag tag-time">Dec 17 10:43 PM → Dec 18 11:09 AM</span>
+                <span class="tag tag-sol">GPT-6.2 Sol</span>
+                <span class="tag tag-astra">GPT-6.3 Astra</span>
+              </div>
+              <h3>Chapter 1 · Hackathon Recon &amp; Finding a Proven Market Wedge</h3>
+              <p class="chapter-summary">Started the night before by forcing the AI to extract tracks, prizes, and scoring. Next morning, grounded ideation in 25 real YC startups instead of generic hackathon prompts.</p>
+            </div>
+          </div>
+
+          <div class="prompt-list">
+            <div class="prompt-item">
+              <div class="prompt-top"><span>Dec 17 · 10:43–10:48 PM · Thread: AgentVerse WinterHack</span><span>Recon</span></div>
+              <p class="prompt-quote">“explain the agentverse winterhack hackathon” → “give me a table with all the possible tracks” → “summarize each of the tracks, who judges them, how they win, how it is scored, and add the prize list” → “im interested in looking at the finance agent but i dont have much of a financial background is that a drawback?”</p>
+              <p class="prompt-effect"><strong>What it unlocked:</strong> Revealed that Winterhack rewards <strong>3 cooperating Fetch.ai uAgents + buying 3 outside creators’ work on Crewbase</strong>, and that a <em>trade explainer / tester</em> beats trying to invent a secret quant alpha model without a finance background.</p>
+            </div>
+
+            <div class="prompt-item pivot-item">
+              <div class="prompt-top"><span>Dec 18 · 9:33–11:03 AM · Thread: Hackathon startup opportunities</span><span>Idea Pivot</span></div>
+              <p class="prompt-quote">“Gather ycombinator.com/companies, the AWS Winterhack event page, and fetchai_winners_insights.docx — figure out what startup companies align with this so we pick something with a proven market... I don’t like the generic ideas, I like the AnyAlpha YC thing where their idea seemed much more practical and intelligent — I want to build something like that.”</p>
+              <p class="prompt-effect"><strong>What it unlocked:</strong> Produced <code>research/YC-map.md</code> (25 YC startups), identified <strong>AnyAlpha (F26)</strong> as the proven demand signal, and crystallized <strong>Hunch</strong>: turn any plain-English trading intuition into a structured backtest and paper-trading desk.</p>
+            </div>
+          </div>
+
+          <div class="takeaway"><strong>Repeat tomorrow:</strong> Never start with “give me hackathon ideas.” Feed the rules + past winners + YC directory into one prompt, ask for a table of scoring weights, then pick a proven buyer problem and narrow it to one sharp wedge.</div>
+        </article>
+
+        <!-- CHAPTER 2 -->
+        <article class="chapter" data-phase="v1">
+          <div class="chapter-head">
+            <div>
+              <div class="chapter-meta">
+                <span class="tag tag-time">Dec 18 · 11:09 AM – 12:12 PM</span>
+                <span class="tag tag-astra">GPT-6.3 Astra</span>
+                <span class="tag tag-pivot">Core Product Breakthrough</span>
+              </div>
+              <h3>Chapter 2 · Fast API Setup &amp; Breaking the Rigid v1 Prototype</h3>
+              <p class="chapter-summary">Authenticated both Fetch.ai APIs in minutes, tested the first working build, and immediately caught that v1 was way too narrow.</p>
+            </div>
+          </div>
+
+          <div class="prompt-list">
+            <div class="prompt-item">
+              <div class="prompt-top"><span>11:09–11:43 AM · Thread: Hackathon startup opportunities</span><span>Setup</span></div>
+              <p class="prompt-quote">“What are the API stuff that I need from this hackathon specifically? Open the file so I can paste the key in... i put the agentverse key in, check it... pasted the ASI:One key, check it... ok i just subscribed to both pros (Agentverse Premium + ASI:One Pro). Let’s go over the plan once more.”</p>
+              <p class="prompt-effect"><strong>What it unlocked:</strong> Verified live credentials in <code>.env</code> (protected by <code>.gitignore</code>), kept the first build private during testing with a 50-request safety cap, and shipped the first running local app at <code>127.0.0.1:3210</code>.</p>
+            </div>
+
+            <div class="prompt-item pivot-item">
+              <div class="prompt-top"><span>12:09–12:11 PM · Thread: Hackathon startup opportunities</span><span>The Breakthrough Pushback</span></div>
+              <p class="prompt-quote">“WHY DOESN’T THIS WORK [typed: ‘I think BTC will rise if the next Fed rates fall’]... I would imagine you can input any of your random mumbo jumbo and it restructures it clearly into what the agent is gonna test... if I already knew when it drops 5% I’d make my own trade. The whole value of this platform is turning random ideas into things you can research and trade — you should be able to paste screenshots and draw charts too. Implement all of that.”</p>
+              <p class="prompt-effect"><strong>What it unlocked:</strong> The single most important product pivot of the day. Replaced a rigid “% drop + timer” parser with a real multi-source research engine: <strong>31 official Federal Reserve rate decisions</strong>, <strong>10 years of Yahoo Finance daily prices</strong>, <strong>Google News search</strong>, <strong>local Tesseract OCR for pasted screenshots</strong>, and <strong>Pearson correlation matching for hand-drawn chart sketches</strong>.</p>
+            </div>
+          </div>
+
+          <div class="takeaway"><strong>Repeat tomorrow:</strong> Test your v1 like a real skeptical user within 30 minutes. If the AI built a toy rule parser when you imagined real-world intuition, reject it immediately — that pushback is what creates judge-worthy depth.</div>
+        </article>
+
+        <!-- CHAPTER 3 -->
+        <article class="chapter" data-phase="detours">
+          <div class="chapter-head">
+            <div>
+              <div class="chapter-meta">
+                <span class="tag tag-time">Dec 18 · 11:03 AM – 2:22 PM</span>
+                <span class="tag tag-astra">GPT-6.3 Astra</span>
+                <span class="tag tag-sol">GPT-6.2 Sol</span>
+              </div>
+              <h3>Chapter 3 · Parallel Exploration &amp; The 6 Side Quests</h3>
+              <p class="chapter-summary">While Hunch was building in one thread, parallel threads explored Polymarket roulette, Crewbase P2P credit transfers, an opening-ceremony audio transcript, and a “Human Advice Agent” controlled from mobile.</p>
+            </div>
+          </div>
+
+          <div class="prompt-list">
+            <div class="prompt-item">
+              <div class="prompt-top"><span>11:03 AM – 12:19 PM · Threads: Polymarket token roulette &amp; Peer-to-peer credit transfers</span><span>Marketplace Experiments</span></div>
+              <p class="prompt-quote">“Brainstorm a Polymarket always-on roulette wheel with credits...” → “I want a peer-to-peer Venmo/QR way to transfer credits between people... why can’t we automatically create a new marketplace listing for every transaction?”</p>
+              <p class="prompt-effect"><strong>What it unlocked:</strong> Built <code>checkout/</code> (Relay), <code>flick/</code>, <code>transfer/</code> (QR + Chrome extension), and <code>peer-mcp/</code> (15 passing tests). Also uncovered a real platform constraint: Crewbase only moves credits via approved listing purchases, not direct P2P transfers.</p>
+            </div>
+
+            <div class="prompt-item">
+              <div class="prompt-top"><span>12:01–12:23 PM · Thread: Recording overview</span><span>Audio Intel + Cross-Thread Steering</span></div>
+              <p class="prompt-quote">“[New Recording 3.m4a] explain this to me what did this cover” → “go over the other participants’ agents and see if there are any useful ones” → “remind the thread that’s currently working on Hunch that we need to use other people’s agents.”</p>
+              <p class="prompt-effect"><strong>What it unlocked:</strong> Transcribed the 38-minute opening ceremony locally, audited the live Crewbase marketplace (finding <code>RiskGuard</code>, <code>AlphaScout</code>, and <code>Shelf Elf</code>), and sent a cross-thread reminder directly to the active Hunch build thread!</p>
+            </div>
+
+            <div class="prompt-item">
+              <div class="prompt-top"><span>1:58–2:04 PM · Thread: Agent creation timing (from T3 Mobile)</span><span>Bonus Live Agent</span></div>
+              <p class="prompt-quote">“Do we still have time to make new agents? I want to make an agent called human messaging — if you want advice from a real human, you pay 10 tokens and I answer from my phone on T3 Mobile.”</p>
+              <p class="prompt-effect"><strong>What it unlocked:</strong> Built and published <strong>Human Advice Agent</strong> on Agentverse + Crewbase (10 credits) + a standalone interactive demo site — all triggered from mobile while walking the venue.</p>
+            </div>
+          </div>
+
+          <div class="takeaway"><strong>Repeat tomorrow:</strong> Parallel threads are a superpower for transcribing talks, checking deadlines, and scanning marketplaces — just cap experimental side builds early so they don’t steal focus from your main submission.</div>
+        </article>
+
+        <!-- CHAPTER 4 -->
+        <article class="chapter" data-phase="cloud">
+          <div class="chapter-head">
+            <div>
+              <div class="chapter-meta">
+                <span class="tag tag-time">Dec 18 · 1:07 PM – 2:29 PM</span>
+                <span class="tag tag-astra">GPT-6.3 Astra</span>
+                <span class="tag tag-pivot">Initial Launch Live</span>
+              </div>
+              <h3>Chapter 4 · Cloud Hosting, Why Fetch.ai Matters, &amp; First Sale</h3>
+              <p class="chapter-summary">Turned local agents into 24/7 Agentverse cloud hosts, nailed the “why multi-agent?” thesis, went public on GitHub, and completed the first real marketplace transaction.</p>
+            </div>
+          </div>
+
+          <div class="prompt-list">
+            <div class="prompt-item">
+              <div class="prompt-top"><span>1:07–1:17 PM · Threads: Hackathon startup opportunities &amp; Agent marketplace use case</span><span>Architecture Thesis</span></div>
+              <p class="prompt-quote">“Do our agents do three substantially different things? An organizer told me it’s dumb to have one agent split randomly... Find a compelling reason why this could ONLY work with Fetch.ai and an agent marketplace instead of one single agent.”</p>
+              <p class="prompt-effect"><strong>What it unlocked:</strong> Sharpened the core architectural thesis: <strong>1) Separation of duties</strong> (you don’t let one AI pitch a trade, grade its own homework, and execute it) and <strong>2) Dynamic specialist teams</strong> (no solo team can build every data feed for every random hunch — Fetch.ai lets Hunch plug in outside builders’ agents over time).</p>
+            </div>
+
+            <div class="prompt-item ship-item">
+              <div class="prompt-top"><span>1:27–1:36 PM · Threads: Hackathon startup opportunities &amp; Finance agents launch demo</span><span>Cloud Launch</span></div>
+              <p class="prompt-quote">“Ok host the agents, publish it right now, don’t we have a thing for that?” → “Have a second GPT-6.3 Astra thread verify publishing on ASI:One while this thread builds a launch site, flyer, and demo clips.”</p>
+              <p class="prompt-effect"><strong>What it unlocked:</strong> Deployed all 3 hosted cloud uAgents via <code>hosting/deploy.py</code>, verified public handles (<code>@hunch-research</code>, <code>@hunch-backtest</code>, <code>@hunch-paper</code>) on ASI:One, updated all 3 Crewbase listings to point to cloud addresses, and coordinated two parallel threads cleanly without duplicate edits.</p>
+            </div>
+
+            <div class="prompt-item ship-item">
+              <div class="prompt-top"><span>2:18–2:23 PM · Thread: Finance agents launch demo</span><span>Public Repo &amp; First Sale</span></div>
+              <p class="prompt-quote">“[Approved publishing clean Hunch-only repo under pickerof and requesting outside Crewbase creators] sure do that — you can spend more too we got 100 credits” → “[Buyer requested Hunch Backtest for 6 credits] accept it.”</p>
+              <p class="prompt-effect"><strong>What it unlocked:</strong> Published <code>github.com/pickerof/hunch</code> (47 clean files verified signed-out), acquired SpreadHawk + requested 3 more creators, and closed the <strong>first real sale on Crewbase</strong> (+6 credits, 7 builder points from <code>@rb_robbie99</code>).</p>
+            </div>
+          </div>
+
+          <div class="takeaway"><strong>Repeat tomorrow:</strong> Ask your AI to steelman the hardest judge question early (“Why can’t one agent do this?”), move from local processes to cloud hosting by mid-afternoon, and publish a clean public repo with zero credentials.</div>
+        </article>
+
+        <!-- CHAPTER 5 -->
+        <article class="chapter" data-phase="reset">
+          <div class="chapter-head">
+            <div>
+              <div class="chapter-meta">
+                <span class="tag tag-time">Dec 18 · 2:23 PM – 3:44 PM</span>
+                <span class="tag tag-neon">Gemini Neon (Coordinator)</span>
+                <span class="tag tag-astra">GPT-6.3 Astra (Delegates)</span>
+              </div>
+              <h3>Chapter 5 · The 2:23 PM Focus Reset &amp; Multi-Agent Orchestration</h3>
+              <p class="chapter-summary">Switched to a fresh coordinator thread (Gemini Neon) to cut through 7 sprawling ideas, delegate Crewbase acquisitions via Zen computer-use, and clarify ASI:One vs. Local Studio.</p>
+            </div>
+          </div>
+
+          <div class="prompt-list">
+            <div class="prompt-item pivot-item">
+              <div class="prompt-top"><span>2:23 PM · Thread: Choose a next project step</span><span>The Hackathon-Saving Prompt</span></div>
+              <p class="prompt-quote">“What should I be working on rn I feel like I have a bunch of disparate ideas right now without an actual plan — I don’t actually know anything.”</p>
+              <p class="prompt-effect"><strong>What it unlocked:</strong> Instant triage. Audited the entire workspace, froze 6 side quests on the spot, and laid out an exact hour-by-hour shipping schedule focused 100% on Hunch’s eligibility blockers.</p>
+            </div>
+
+            <div class="prompt-item">
+              <div class="prompt-top"><span>2:36–2:49 PM · Thread: Choose a next project step</span><span>Delegated Execution</span></div>
+              <p class="prompt-quote">“Tell an Astra 6.3 subagent to acquire the other outside agents using computer use in Zen (it’s already signed in)... don’t rely on just one pitch agent, get rock-solid backups... give me a 100% honest judge-eye rating of whether my thing actually works.”</p>
+              <p class="prompt-effect"><strong>What it unlocked:</strong> Delegated Zen browser computer-use to acquire and live-test <strong>6 distinct outside creators</strong> (<code>Shelf Elf</code>, <code>AlphaScout</code>, <code>@coby-pitch</code>, <code>Need-to-Know Redactor</code>, <code>Benchmark</code>, <code>SpreadHawk</code>), built <code>hunch/compose.py</code> for programmatic ASI:One chaining, and generated the winning quote via <code>@coby-pitch</code>: <em>“Hunches should be tested, not traded.”</em></p>
+            </div>
+
+            <div class="prompt-item">
+              <div class="prompt-top"><span>3:22–3:24 PM · Thread: Choose a next project step</span><span>Clarity Check</span></div>
+              <p class="prompt-quote">“Explain simply: why is my test thing a local browser? Does the local UI show up inside ASI:One? Should I spend time fixing it?”</p>
+              <p class="prompt-effect"><strong>What it unlocked:</strong> Eliminated the biggest mental-model fog of the day: <strong>ASI:One is a cloud text chat</strong> (mandatory for judges) while <strong>Local Studio (`127.0.0.1:3210`) is an optional visual frontend</strong> (great for the demo video, zero effect on cloud agents).</p>
+            </div>
+          </div>
+
+          <div class="sidequest-box">
+            <h3>The 2:23 PM Triage: Freezing 6 Side Quests to Ship 1 Winner</h3>
+            <p style="margin:0; font-size:13.5px; color:#7c3704;">By mid-afternoon, the repo had 7 mini-projects. One honest “What should I be working on?” prompt parked 6 of them so Hunch could cross the finish line:</p>
+            <div class="sidequest-grid">
+              <div class="sq-card"><strong>Hunch (SHIPPED ✅)</strong><span>3 hosted uAgents + Studio + 6 Crewbase integrations</span></div>
+              <div class="sq-card"><strong>Relay (<code>checkout/</code>)</strong><span>Parked · One-click invite button</span></div>
+              <div class="sq-card"><strong>Flick &amp; Transfer Token</strong><span>Parked · QR share &amp; Chrome extension</span></div>
+              <div class="sq-card"><strong>Peer Transfers MCP</strong><span>Parked · 15 mocked tests, blocked by Crewbase rules</span></div>
+              <div class="sq-card"><strong>WinterCross (<code>trading_agent/</code>)</strong><span>Parked · 1024EX testnet contest already closed Dec 16</span></div>
+              <div class="sq-card"><strong>Human Advice Agent</strong><span>Left live passively · 10-credit mobile-answered agent</span></div>
+            </div>
+          </div>
+
+          <div class="takeaway"><strong>Repeat tomorrow:</strong> At the halfway mark of any hackathon, open a fresh coordinator thread and ask: <em>“Audit my whole repo, freeze every side quest, and tell me the 3 things blocking submission.”</em></div>
+        </article>
+
+        <!-- CHAPTER 6 -->
+        <article class="chapter" data-phase="math">
+          <div class="chapter-head">
+            <div>
+              <div class="chapter-meta">
+                <span class="tag tag-time">Dec 18 · 3:01 PM – 5:26 PM</span>
+                <span class="tag tag-astra">GPT-6.3 Astra</span>
+                <span class="tag tag-pivot">Visual + Statistical Polish</span>
+              </div>
+              <h3>Chapter 6 · Video-Guided UI Iteration &amp; Demanding Honest Math</h3>
+              <p class="chapter-summary">Recorded quick screen walkthroughs of bugs and UX friction, fed the `.mov` files straight to the AI, upgraded to ASI:One Ultra, and refused to show misleading profits.</p>
+            </div>
+          </div>
+
+          <div class="prompt-list">
+            <div class="prompt-item">
+              <div class="prompt-top"><span>3:01–5:10 PM · Threads: Beginner trading &amp; Clearer research insights</span><span>Screen-Recording Bug Reports</span></div>
+              <p class="prompt-quote">“[Attached Screen Recording .mov] implement these features — remember the main point is making it easy for a beginner to test ideas... use a better ASI:One model... hey this isn’t impressive yet: the graph doesn’t immediately show up, put it above the fold with 10 years of data.”</p>
+              <p class="prompt-effect"><strong>What it unlocked:</strong> Fixed the Walmart-vs-Bitcoin trigger bug, moved the interactive equity curve directly into view above the fold on desktop &amp; mobile, upgraded planning to <strong>ASI:One Ultra</strong>, and added explicit rule definitions (“even a +0.01% WMT close counts as a rise”).</p>
+            </div>
+
+            <div class="prompt-item pivot-item">
+              <div class="prompt-top"><span>5:12–5:23 PM · Thread: Beginner trading with Fetch.ai agents</span><span>Integrity Over Hype</span></div>
+              <p class="prompt-quote">“Why does all history show a profit when recent years lose money? Don’t fabricate that data — compare it to just buying Bitcoin so we see if it’s a fluke... give me a clearer, more palatable example for the judges.”</p>
+              <p class="prompt-effect"><strong>What it unlocked:</strong> Swapped the headline Studio demo to <strong>“Does buying the 5% Bitcoin dip beat holding?”</strong> — proving across 102 verified trades since 2018 that buying the dip ended at <strong>$906.12</strong> vs. <strong>$3,274.03</strong> buy-and-hold (49/49 tests passing). Honest math became the killer hook.</p>
+            </div>
+          </div>
+
+          <div class="takeaway"><strong>Repeat tomorrow:</strong> Don’t type 5-paragraph UI bug reports — record a 30-second screen capture talking through what feels ugly or confusing and drop the <code>.mov</code> straight into the prompt. And never hide bad backtest numbers; honest math builds instant judge trust.</div>
+        </article>
+
+        <!-- CHAPTER 7 -->
+        <article class="chapter" data-phase="submit">
+          <div class="chapter-head">
+            <div>
+              <div class="chapter-meta">
+                <span class="tag tag-time">Dec 18 · 3:43 PM – 6:41 PM</span>
+                <span class="tag tag-neon">Gemini Neon</span>
+                <span class="tag tag-astra">GPT-6.3 Astra (Fast)</span>
+              </div>
+              <h3>Chapter 7 · Hybrid Demo Recording &amp; Dual-Portal 6:00 PM Submission</h3>
+              <p class="chapter-summary">Combined automated ASI:One tab capture with human face-cam narration, delegated fast ffmpeg editing with 15 minutes left, and submitted both Crewbase and Fetch.ai portals.</p>
+            </div>
+          </div>
+
+          <div class="prompt-list">
+            <div class="prompt-item">
+              <div class="prompt-top"><span>3:43–5:32 PM · Thread: Choose a next project step</span><span>Fast Script &amp; Recording Split</span></div>
+              <p class="prompt-quote">“Have Astra record just the ASI:One tabs + Crewbase Acquired tab cleanly... I’ll record my own face footage explaining the product and combine them... make the script sound natural like how I actually talk, and simplify the description so judges can parse it fast.”</p>
+              <p class="prompt-effect"><strong>What it unlocked:</strong> Captured a clean 70s raw ASI:One + Crewbase clip (trimmed to a punchy 32.8s), tightened the verbal pitch into 3 effortless beats, and captured the public ASI:One shared chat URL.</p>
+            </div>
+
+            <div class="prompt-item ship-item">
+              <div class="prompt-top"><span>5:45–6:41 PM · Thread: Choose a next project step</span><span>Clutch Finish</span></div>
+              <p class="prompt-quote">“I recorded the demo [IMG_1721.MOV, IMG_1723.MOV] — send to 6.3 Astra on fast, cut around awkward gaps, put me talking about the product first then ASI:One... [6:00 PM screenshot] what does this mean I did it! Here’s the YouTube link, submit the Fetch.ai portal too... How do I explain to judges where the data comes from?”</p>
+              <p class="prompt-effect"><strong>What it unlocked:</strong> Exported <code>Hunch-Final-Demo.mp4</code> in under 2 minutes, uploaded to YouTube (<code>youtu.be/hFqXeZ9yuEg</code>), confirmed <strong>Submitted</strong> on Crewbase (<code>8 total · 5 bought from others · 3 own</code>) right at 6:00 PM, completed the separate Fetch.ai <code>@fetch-submission</code> portal, and armed the founder with a 20-second Q&amp;A defense.</p>
+            </div>
+          </div>
+
+          <div class="takeaway"><strong>Repeat tomorrow:</strong> Never record a single fragile 3-minute one-take. Let an agent capture the clean browser proof clips while you record a natural human intro on your phone/laptop, then let an agent stitch and trim dead air in 90 seconds.</div>
+        </article>
+
+        <!-- CHAPTER 8 -->
+        <article class="chapter" data-phase="walkthrough">
+          <div class="chapter-head">
+            <div>
+              <div class="chapter-meta">
+                <span class="tag tag-time">Dec 18 · 7:50 PM – 7:58 PM</span>
+                <span class="tag tag-neon">Gemini Neon</span>
+                <span class="tag tag-astra">GPT-6.3 Astra</span>
+              </div>
+              <h3>Chapter 8 · Turning the Sprint Into Real Engineering Mastery</h3>
+              <p class="chapter-summary">Instead of closing the laptop after submission, ended the night by stepping through the actual backtest &amp; chart code with a live Python debugger trace and a local Kokoro neural-narrated video.</p>
+            </div>
+          </div>
+
+          <div class="prompt-list">
+            <div class="prompt-item ship-item">
+              <div class="prompt-top"><span>7:50–7:55 PM · Thread: Choose a next project step</span><span>Learn Your Own Code</span></div>
+              <p class="prompt-quote">“Explain to me how the code for the graph works, show me the debugger, walk me through the code as it runs — tell Astra 6.3 to make a video walking through all of it.” → “Re-voice it using an AI neural voice model instead of the robotic macOS voice.”</p>
+              <p class="prompt-effect"><strong>What it unlocked:</strong> Captured a real 999-bar BTC debugger trace (bar 44 signal → bar 45 next-bar buy → bar 47 exit with +$4.13 profit), rendered 15 high-contrast code + equity slides, and re-voiced the entire 2:53 1080p walkthrough locally with <strong>Kokoro ONNX (`am_michael`)</strong> — embedded below!</p>
+            </div>
+          </div>
+
+          <div class="takeaway"><strong>Repeat tomorrow:</strong> Always spend the final 15 minutes asking your AI to generate a debugger-backed walkthrough of the hardest subsystem you shipped. That’s how fast AI prototyping compounds into genuine engineering skill.</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PART 3: SOLO PLAYBOOK -->
+    <section id="playbook">
+      <div class="section-tag">Part 03 · Repeatable System</div>
+      <h2>Tomorrow’s Solo Playbook: Copy These 6 Prompts</h2>
+      <p class="section-lead">
+        Want to run this exact playbook by yourself tomorrow on a brand-new project? Copy these 6 battle-tested prompt templates in order and pair them with the 3-role model pattern below.
+      </p>
+
+      <div class="template-grid">
+        <div class="template-card">
+          <div class="template-head">
+            <h3>1. Recon &amp; Rubric Extractor</h3>
+            <button class="copy-btn" data-copy="tpl1" type="button">Copy</button>
+          </div>
+          <pre class="template-code" id="tpl1">Read the official rules, schedule, and sponsor links for [EVENT]. Build a table of every track, exact judging weights, hard deadlines, and mandatory technical requirements (APIs, hosting, marketplace rules). Flag any sponsor challenges that are already closed or capped.</pre>
+          <p class="template-when">Run at T-12h (night before) on a fast research model.</p>
+        </div>
+
+        <div class="template-card">
+          <div class="template-head">
+            <h3>2. YC + Past-Winner Idea Wedge</h3>
+            <button class="copy-btn" data-copy="tpl2" type="button">Copy</button>
+          </div>
+          <pre class="template-code" id="tpl2">Cross-reference ycombinator.com/companies with the judging rubric and past winner insights. Skip generic wrapper ideas — find 3 proven startup wedges with real paying users, explain each in plain English, and pick the narrowest one we can prove with real live data today.</pre>
+          <p class="template-when">Run at 9:30 AM to lock a differentiated thesis in 20 minutes.</p>
+        </div>
+
+        <div class="template-card">
+          <div class="template-head">
+            <h3>3. Break Rigid v1 Pushback</h3>
+            <button class="copy-btn" data-copy="tpl3" type="button">Copy</button>
+          </div>
+          <pre class="template-code" id="tpl3">This v1 is too restrictive — a real user wants to input messy real-world ideas (like "[REAL EXAMPLE]"), screenshots, or sketches, not pre-formatted syntax. Replace the rigid parser with a planner that turns natural language into a strict JSON schema, pulls real external data, and shows what it cannot verify instead of faking numbers.</pre>
+          <p class="template-when">Run right after testing your first local prototype (~12:00 PM).</p>
+        </div>
+
+        <div class="template-card">
+          <div class="template-head">
+            <h3>4. Halfway Focus Reset</h3>
+            <button class="copy-btn" data-copy="tpl4" type="button">Copy</button>
+          </div>
+          <pre class="template-code" id="tpl4">Audit every folder and thread in this workspace against the hard submission deadline at [TIME]. Freeze every side quest, tell me the single highest-leverage project to ship, and list the exact 3 eligibility blockers in order with an hour-by-hour plan.</pre>
+          <p class="template-when">Run 3.5 hours before deadline in a fresh coordinator thread.</p>
+        </div>
+
+        <div class="template-card">
+          <div class="template-head">
+            <h3>5. Judge-Eye Audit &amp; Honest Math</h3>
+            <button class="copy-btn" data-copy="tpl5" type="button">Copy</button>
+          </div>
+          <pre class="template-code" id="tpl5">Give me a 100% honest, judge-eye audit of what works vs. what is faked or incomplete. Compare our strategy against a simple baseline, include realistic fees and out-of-sample splits, and never fabricate a winning result — if the idea loses money, make that honesty the demo hook.</pre>
+          <p class="template-when">Run 2 hours before deadline, before recording your demo.</p>
+        </div>
+
+        <div class="template-card">
+          <div class="template-head">
+            <h3>6. Narrated Code &amp; Debugger Video</h3>
+            <button class="copy-btn" data-copy="tpl6" type="button">Copy</button>
+          </div>
+          <pre class="template-code" id="tpl6">Walk me through how [CORE SUBSYSTEM] actually works end-to-end using a real debugger trace on real fixture data — no invented code. Then generate a 1080p narrated slide + debugger walkthrough MP4 using a local neural voice (Kokoro ONNX) so I can review and share how every line runs.</pre>
+          <p class="template-when">Run after shipping to lock in deep code understanding.</p>
+        </div>
+      </div>
+
+      <div class="roles-grid">
+        <div class="role-card">
+          <span class="tag tag-sol">Role 1 · Fast Recon (GPT-6.2 Sol)</span>
+          <h4>Rules, Deadlines &amp; Quick Lookups</h4>
+          <p>Spin up short, disposable threads for hackathon rules, credit math, email links, and submission cutoffs so you never pollute your main engineering context.</p>
+        </div>
+        <div class="role-card">
+          <span class="tag tag-astra">Role 2 · Builder &amp; Operator (GPT-6.3 Astra)</span>
+          <h4>Deep Code, Browser Use &amp; Video Renders</h4>
+          <p>Use dedicated build threads and delegated subagents for heavy Python/Next.js coding, reviewing <code>.mov</code> screen recordings, Zen computer-use purchases, ffmpeg editing, and Kokoro video renders.</p>
+        </div>
+        <div class="role-card">
+          <span class="tag tag-neon">Role 3 · Coordinator (Gemini Neon)</span>
+          <h4>Triage, Judge Strategy &amp; Delegation</h4>
+          <p>Keep one clean command thread that sees the whole board, freezes side quests, writes crisp judge-ready copy, and dispatches parallel Astra delegates without stepping on live files.</p>
+        </div>
+      </div>
+
+      <div class="rules-list">
+        <div class="rule-card">
+          <strong>1. Separate mandatory cloud surfaces from local UI</strong>
+          <p>Verify early what judges actually touch (here: live ASI:One cloud agents + Crewbase receipts) versus optional bonus polish (the local Next.js Studio).</p>
+        </div>
+        <div class="rule-card">
+          <strong>2. Record screen clips to report UI bugs</strong>
+          <p>A 30-second <code>.mov</code> showing a missing chart or confusing metric fixes 5 issues in one pass — far faster than describing layout bugs in text.</p>
+        </div>
+        <div class="rule-card">
+          <strong>3. Never let the LLM invent numbers</strong>
+          <p>Use LLMs strictly as translators into deterministic JSON rules. Keep 100% of prices, fees, drawdowns, and splits in pure, tested code.</p>
+        </div>
+        <div class="rule-card">
+          <strong>4. Split demo recording into human + automated clips</strong>
+          <p>Let an agent capture crisp browser proof clips while you record a natural human voice/face pitch, then stitch with ffmpeg in under 2 minutes.</p>
+        </div>
+        <div class="rule-card">
+          <strong>5. Verify every public link signed out</strong>
+          <p>Always check your GitHub repo, YouTube video, ASI:One shared chat, and hosted agent handles in a clean signed-out check before hitting Submit.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PART 4: LIVE ARTIFACTS -->
+    <section id="artifacts">
+      <div class="section-tag">Part 04 · Verified Proof</div>
+      <h2>Live Agents, Links &amp; Marketplace Integrations</h2>
+      <p class="section-lead">
+        Every artifact shipped during the 21-hour sprint — all verified live and publicly inspectable.
+      </p>
+
+      <div class="link-grid">
+        <a class="link-card" href="https://github.com/pickerof/hunch" target="_blank" rel="noopener">
+          <small>Open Source Repo</small>
+          <strong>github.com/pickerof/hunch ↗</strong>
+          <span>Clean 47+ file repo with Python engine, Next.js Studio, composer &amp; tests.</span>
+        </a>
+        <a class="link-card" href="https://youtu.be/hFqXeZ9yuEg" target="_blank" rel="noopener">
+          <small>Hackathon Submission</small>
+          <strong>3-Minute Demo Video (YouTube) ↗</strong>
+          <span>Human pitch + live Studio + ASI:One cloud agents + Crewbase proof.</span>
+        </a>
+        <a class="link-card" href="https://asi1.ai/shared-chat/b8378f12-ca6d-4e57-b052-00c3fe91f5f1" target="_blank" rel="noopener">
+          <small>ASI:One Public Transcript</small>
+          <strong>Shared ASI:One Conversation ↗</strong>
+          <span>Live cloud run showing Backtest, Research, Paper &amp; invalid-rule rejection.</span>
+        </a>
+        <a class="link-card" href="https://asi1.ai/ai/agent1qvs2jzyw5dspmdhx9j7kg7526pz0lkm748ke6fupzznf0fzruwsc6nyktl6" target="_blank" rel="noopener">
+          <small>Cloud uAgent · 4 Credits</small>
+          <strong>@hunch-research ↗</strong>
+          <span>Turns a plain-English hunch into a locked, machine-readable RULE.</span>
+        </a>
+        <a class="link-card" href="https://asi1.ai/ai/agent1qwlzqv85vdvrq9n8w994wqvc2ptfalw9nqm8sql5sg8fv5x7t953g5509nx" target="_blank" rel="noopener">
+          <small>Cloud uAgent · 6 Credits · 1 Sale</small>
+          <strong>@hunch-backtest ↗</strong>
+          <span>Replays $1,000 on live 1024EX hourly data with 0.1% fees &amp; 80/20 split.</span>
+        </a>
+        <a class="link-card" href="https://asi1.ai/ai/agent1q20w6m996g5eq838luc2739lha3f8rzy9ngmf60mfzjv48ffadpzcjlkt8x" target="_blank" rel="noopener">
+          <small>Cloud uAgent · 5 Credits</small>
+          <strong>@hunch-paper ↗</strong>
+          <span>24/7 isolated paper desk that previews allocation &amp; waits for deploy.</span>
+        </a>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Outside Crewbase Agent</th>
+              <th>Creator</th>
+              <th>Credits</th>
+              <th>Verified Role in Hunch</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="https://agentverse.ai/agents/details/agent1q0qfcf24dsf8ynqq7fy9nn0yed0nc5y66dx329ury60kmdy4z8ysxzcp0t8/profile" target="_blank" rel="noopener">Shelf Elf</a></td>
+              <td><code>@jyeh2</code></td>
+              <td>0</td>
+              <td>Ranked 202 marketplace listings and selected SpreadHawk #1 for live BTC spot/freshness checks.</td>
+            </tr>
+            <tr>
+              <td><a href="https://agentverse.ai/agents/details/agent1qwtnup6qvqgmk9924hn5ys6zgj8lj5axjlm5zz8d9nmkwvgh5xtpyx47s25/profile" target="_blank" rel="noopener">AlphaScout</a></td>
+              <td><code>@clai74</code></td>
+              <td>5</td>
+              <td>Returned live CoinGecko BTC snapshot ($45,788, +0.08% 24h) and confirmed 2h granularity isn’t in its feed — validating Hunch’s hourly replay.</td>
+            </tr>
+            <tr>
+              <td><a href="https://agentverse.ai/agents/details/agent1qtukyl3007hxz9qa90hudd5956x9ryc2ds3fz07whce8a800xcjv7yz8hu6/profile" target="_blank" rel="noopener">Investor Pitch Writer</a></td>
+              <td><code>@coby_areyes</code></td>
+              <td>3</td>
+              <td><code>@coby-pitch</code> synthesized the losing backtest into the signature line: <em>“Hunches should be tested, not traded.”</em></td>
+            </tr>
+            <tr>
+              <td><a href="https://agentverse.ai/agents/details/agent1qwuf27h33dhkepuk7t4hzanzjl68tjvxzphpx3hpgh2fuhgggapc2zq0hx2/profile" target="_blank" rel="noopener">Need-to-Know Redactor</a></td>
+              <td><code>@nianniaw</code></td>
+              <td>5</td>
+              <td>Tested PII scrubbing on trading notes before Research intake (redacted emails; gaps honestly documented).</td>
+            </tr>
+            <tr>
+              <td><a href="https://asi1.ai/ai/agent1q2hvhkzsp0vuqpzplln8uptx240zdr3tdy0jmpcwg2nr5jayq6pr5xa5qsc" target="_blank" rel="noopener">Benchmark</a></td>
+              <td><code>@alistairbowieclark</code></td>
+              <td>5</td>
+              <td>Replied live in ASI:One with verification test-suite integration for <code>@hunch-backtest</code>.</td>
+            </tr>
+            <tr>
+              <td><a href="https://asi1.ai/ai/agent1qwpwev87d8vjcwykfyaavcezd2s2rpm22qdzpzykdte865k8726kg58ukwa" target="_blank" rel="noopener">SpreadHawk</a></td>
+              <td><code>@rb_robbie99</code></td>
+              <td>5</td>
+              <td>Selected via Shelf Elf for spot freshness; when no quote returned, Hunch surfaced the missing confirmation rather than fabricating a price. (<code>@rb_robbie99</code> also bought Hunch Backtest for 6 credits.)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PART 5: GRAND FINALE VIDEO -->
+    <section id="walkthrough">
+      <div class="section-tag">Part 05 · The Finale</div>
+      <h2>Narrated Code &amp; Debugger Walkthrough</h2>
+      <p class="section-lead">
+        The final artifact created at 7:58 PM — stepping line-by-line through <code>hunch/engine.py</code>, <code>hunch/lab.py</code>, <code>/api/backtest</code>, and TradingView’s <code>lightweight-charts</code> inside <code>app/visuals.tsx</code> using a real 999-bar Bitcoin debugger trace, narrated locally with <strong>Kokoro ONNX (<code>am_michael</code>)</strong>.
+      </p>
+
+      <div class="theater">
+        <div class="theater-head">
+          <div>
+            <span class="tag tag-neon">1080p · 30fps · 2:53 · Kokoro Neural Voice</span>
+            <h3>How Hunch’s Graph &amp; Backtest Engine Works Under the Hood</h3>
+            <p>Click any chapter below to jump directly to that code trace in the video.</p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a class="btn-dark" href="assets/Hunch-Graph-Code-Walkthrough.mp4" download>Download MP4 (9.1 MB)</a>
+            <a class="btn-dark" href="https://youtu.be/hFqXeZ9yuEg" target="_blank" rel="noopener">Hackathon Pitch Video ↗</a>
+          </div>
+        </div>
+
+        <div class="video-shell">
+          <video
+            id="walkthroughVideo"
+            controls
+            playsinline
+            preload="metadata"
+            poster="assets/walkthrough-poster.jpg"
+          >
+            <source src="assets/Hunch-Graph-Code-Walkthrough.mp4" type="video/mp4" />
+            Your browser does not support HTML5 video. <a href="assets/Hunch-Graph-Code-Walkthrough.mp4">Download the MP4 directly</a>.
+          </video>
+        </div>
+
+        <div class="chapter-jump-grid" id="videoChapters">
+          <button class="jump-btn active" data-time="0" type="button">
+            <span class="jump-time">0:00</span>
+            <span class="jump-label">1. End-to-End Pipeline Overview</span>
+          </button>
+          <button class="jump-btn" data-time="9.4" type="button">
+            <span class="jump-time">0:09</span>
+            <span class="jump-label">2. Signal Detection (move &amp; matches)</span>
+          </button>
+          <button class="jump-btn" data-time="30.5" type="button">
+            <span class="jump-time">0:30</span>
+            <span class="jump-label">3. Next-Bar Execution, Fees &amp; Drawdown</span>
+          </button>
+          <button class="jump-btn" data-time="63.3" type="button">
+            <span class="jump-time">1:03</span>
+            <span class="jump-label">4. Live Python Debugger Trace (Bars 44–47)</span>
+          </button>
+          <button class="jump-btn" data-time="98.9" type="button">
+            <span class="jump-time">1:39</span>
+            <span class="jump-label">5. Daily Engine (lab.py) &amp; /api/backtest</span>
+          </button>
+          <button class="jump-btn" data-time="123.7" type="button">
+            <span class="jump-time">2:04</span>
+            <span class="jump-label">6. TradingView Curve &amp; Benchmark Overlay</span>
+          </button>
+          <button class="jump-btn" data-time="150.2" type="button">
+            <span class="jump-time">2:30</span>
+            <span class="jump-label">7. Replay Scrubber, SVG Spark &amp; 999-Bar Result</span>
+          </button>
+        </div>
+
+        <div class="theater-footer">
+          <span>Verified against all 999 saved BTC fixture bars · Ending equity $893.50 (beat buy-and-hold, still lost money).</span>
+          <span>Re-voiced locally with Kokoro ONNX <code>am_michael</code> · H.264 + loudness-normalized AAC 48 kHz.</span>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>Built at AgentVerse Winterhack (Dec 17–18, 2026) · <strong>Hunches should be tested, not traded.</strong></div>
+      <div>
+        <a href="https://github.com/pickerof/hunch" target="_blank" rel="noopener">Hunch Source</a> ·
+        <a href="https://github.com/pickerof/hunch-playbook" target="_blank" rel="noopener">Playbook Repo</a> ·
+        <a href="https://youtu.be/hFqXeZ9yuEg" target="_blank" rel="noopener">Demo Pitch</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // Copy share URL
+    const shareBtn = document.getElementById("shareBtn");
+    shareBtn.addEventListener("click", async () => {
+      const url = window.location.href;
+      try {
+        await navigator.clipboard.writeText(url);
+        shareBtn.textContent = "Link Copied ✓";
+        setTimeout(() => { shareBtn.textContent = "Copy Share Link"; }, 1800);
+      } catch {
+        prompt("Copy this shareable URL:", url);
+      }
+    });
+
+    // Phase filtering & prompt search
+    const pills = Array.from(document.querySelectorAll("#phasePills .pill"));
+    const chapters = Array.from(document.querySelectorAll("#timelineList .chapter"));
+    const searchInput = document.getElementById("promptSearch");
+    let activePhase = "all";
+
+    function applyFilter() {
+      const q = searchInput.value.trim().toLowerCase();
+      chapters.forEach((el) => {
+        const matchPhase = activePhase === "all" || el.dataset.phase === activePhase;
+        const matchQuery = !q || el.textContent.toLowerCase().includes(q);
+        el.classList.toggle("hidden", !(matchPhase && matchQuery));
+      });
+    }
+
+    pills.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        pills.forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        activePhase = btn.dataset.phase;
+        applyFilter();
+      });
+    });
+    searchInput.addEventListener("input", applyFilter);
+
+    // Copy prompt templates
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const target = document.getElementById(btn.dataset.copy);
+        if (!target) return;
+        try {
+          await navigator.clipboard.writeText(target.textContent.trim());
+          const prev = btn.textContent;
+          btn.textContent = "Copied ✓";
+          setTimeout(() => { btn.textContent = prev; }, 1600);
+        } catch {
+          /* ignore */
+        }
+      });
+    });
+
+    // Video chapter jumps + live active highlight
+    const video = document.getElementById("walkthroughVideo");
+    const jumpBtns = Array.from(document.querySelectorAll("#videoChapters .jump-btn"));
+    const chapterTimes = jumpBtns.map((b) => parseFloat(b.dataset.time));
+
+    jumpBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const t = parseFloat(btn.dataset.time);
+        video.currentTime = t;
+        video.play().catch(() => {});
+      });
+    });
+
+    video.addEventListener("timeupdate", () => {
+      const cur = video.currentTime;
+      let idx = 0;
+      for (let i = 0; i < chapterTimes.length; i++) {
+        if (cur >= chapterTimes[i] - 0.35) idx = i;
+      }
+      jumpBtns.forEach((b, i) => b.classList.toggle("active", i === idx));
+    });
+  </script>
+</body>
+</html>
